@@ -31,6 +31,9 @@ func _generate_test_targets() -> void:
 	# 显示生成次数
 	_display_generation_count()
 	
+	# 重置倒计时
+	_reset_countdown()
+	
 	# Get parent GameAreaContainer size for spawn range
 	var parent_control = get_parent()
 	var viewport_size = Vector2(640, 600)  # Default fallback
@@ -149,6 +152,28 @@ func _remove_generation_display(canvas_layer: CanvasLayer) -> void:
 	if is_instance_valid(canvas_layer):
 		canvas_layer.queue_free()
 
+func _reset_countdown() -> void:
+	"""重置倒计时"""
+	# 查找DashCounterUI节点
+	var possible_paths = [
+		"../DashCounterUI",
+		"/root/MainScene/DashCounterUI",
+		"../GameAreaContainer/DashCounterUI",
+		"/root/MainScene/InfoAreaContainer/DashCounterUI"
+	]
+	push_warning("TargetManager: reset countdown")
+	var found : bool = false
+	for path in possible_paths:
+		var dash_counter_ui = get_node_or_null(path)
+		push_warning("Find count down at:", path)
+		if dash_counter_ui and dash_counter_ui.has_method("reset_countdown"):
+			# 调用reset_countdown方法，传入当前生成次数
+			dash_counter_ui.reset_countdown(generation_count)
+			found = true
+			break
+	if not found:
+		print("TargetManager: DashCounterUI Not Found")
+
 func _on_check_timer_timeout() -> void:
 	"""定时器超时回调，检查目标状态"""
 	# 清理无效的目标引用
@@ -162,3 +187,7 @@ func _on_check_timer_timeout() -> void:
 	if targets.size() == 0:
 		# 所有目标都已消失，重新生成一批目标
 		_generate_test_targets()
+		
+func get_generation() -> int:
+	return generation_count - 1
+	

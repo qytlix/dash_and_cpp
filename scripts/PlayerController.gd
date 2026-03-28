@@ -286,3 +286,15 @@ func get_velocity() -> Vector2:
 func get_dash_counter() -> Node:
 	"""获取DashCounter引用"""
 	return dash_counter
+
+func set_paused(paused: bool) -> void:
+	"""设置玩家是否暂停"""
+	# 这里可以添加暂停逻辑
+	# 例如：停止移动、禁用输入等
+	if paused:
+		# 暂停时，重置速度
+		velocity = Vector2.ZERO
+		target_velocity = Vector2.ZERO
+	else:
+		# 恢复时，不需要特殊处理
+		pass

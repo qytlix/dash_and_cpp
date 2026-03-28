@@ -10,11 +10,19 @@ grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("1_0e4r5")
 
-[node name="RecoveryBar" type="ProgressBar" parent="." unique_id=1748386670]
+[node name="CountdownBar" type="ProgressBar" parent="." unique_id=2134567890]
+custom_minimum_size = Vector2(0, 25)
 layout_mode = 2
 size_flags_vertical = 4
 max_value = 1.0
 value = 1.0
 
 [node name="CirclesContainer" type="HBoxContainer" parent="." unique_id=1085575795]
+custom_minimum_size = Vector2(0, 30)
 layout_mode = 2
+
+[node name="RecoveryBar" type="ProgressBar" parent="." unique_id=1748386670]
+layout_mode = 2
+size_flags_vertical = 4
+max_value = 1.0
+value = 1.0

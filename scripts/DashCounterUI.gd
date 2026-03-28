@@ -1,5 +1,8 @@
 extends Control
 
+# 信号
+signal countdown_ended  # 倒计时结束信号
+
 # 导出变量
 @export var circle_size: Vector2 = Vector2(20, 20)  # 圆圈大小
 @export var circle_spacing: float = 5.0  # 圆圈间距
@@ -10,13 +13,18 @@ extends Control
 # 节点引用
 @onready var circles_container: HBoxContainer = $CirclesContainer
 @onready var recovery_bar: ProgressBar = $RecoveryBar
+@onready var countdown_bar: ProgressBar = $CountdownBar
 @onready var dash_counter: Node = null  # DashCounter节点引用
 
 # 私有变量
 var circles: Array[Control] = []  # 圆圈控件数组
+var countdown_timer: Timer = null  # 倒计时定时器
+var current_countdown_time: float = 0.0  # 当前倒计时时间（秒）
+var current_max_time: float = 0.0  # 当前轮次的最大时间（秒）
 # 移除tweens数组，改为动态创建
 
 func _ready() -> void:
+	push_warning("DCUI ready")
 	"""初始化UI"""
 	# 确保布局正确，避免重叠
 	size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -30,6 +38,35 @@ func _ready() -> void:
 	recovery_bar.value = 1.0
 	recovery_bar.visible = false
 	recovery_bar.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	
+	# 设置倒计时进度条
+	if countdown_bar:
+		countdown_bar.max_value = 120.0  # 默认最大值为2分钟
+		countdown_bar.value = 120.0
+		countdown_bar.visible = true
+		countdown_bar.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		# 禁用默认百分比文本
+		countdown_bar.show_percentage = false
+		
+		# 创建并添加Label节点
+		var countdown_label = Label.new()
+		countdown_label.name = "CountdownLabel"
+		countdown_label.text = "Inf"
+		countdown_label.horizontal_alignment = 1  # CENTER
+		countdown_label.vertical_alignment = 1  # CENTER
+		countdown_label.add_theme_color_override("font_color", Color(1, 1, 1))  # 白色文本
+		countdown_label.add_theme_font_size_override("font_size", 16)  # 字体大小
+		countdown_bar.add_child(countdown_label)
+		
+		# 连接value_changed信号
+		countdown_bar.connect("value_changed", Callable(self, "_on_countdown_value_changed"))
+	
+	# 创建倒计时定时器
+	countdown_timer = Timer.new()
+	countdown_timer.wait_time = 0.1  # 每0.1秒更新一次
+	countdown_timer.autostart = false
+	countdown_timer.connect("timeout", Callable(self, "_on_countdown_timer_timeout"))
+	add_child(countdown_timer)
 	
 	# 查找DashCounter节点
 	_find_dash_counter()
@@ -198,6 +235,72 @@ func _animate_circle_disappear(circle_control: Control) -> void:
 	tween.parallel().tween_property(circle, "modulate:a", 0.5, animation_duration * 0.5).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN)
 	tween.play()
 
+func _on_countdown_timer_timeout() -> void:
+	"""倒计时定时器回调"""
+	if current_countdown_time > 0:
+		current_countdown_time -= 0.1
+		# 更新进度条
+		countdown_bar.value = max(0, current_countdown_time)  # 确保进度不会小于0
+	else:
+		# 倒计时结束
+		countdown_timer.stop()
+		# 发出倒计时结束信号
+		self.emit_signal("countdown_ended")
+		push_warning("Game Over Signal")
+
+func _calculate_countdown_time(generation: int) -> float:
+	"""根据生成次数计算倒计时时间（秒）"""
+	match generation:
+		0:
+			return 0.0
+		1:
+			return 0.0
+		2:
+			return 60.0  # 1分钟
+		3:
+			return 30.0  # 30秒
+		4:
+			return 25.0  # 25秒
+		5:
+			return 20.0  # 20秒
+		_:
+			# 后面每轮减少0.5秒，直到15秒
+			var time = 20.0 - (generation - 5) * 0.5
+			return max(time, 15.0)
+
+func reset_countdown(generation: int) -> void:
+	"""重置倒计时"""
+	# 停止当前倒计时
+	if countdown_timer and not countdown_timer.is_stopped():
+		countdown_timer.stop()
+	
+	# 计算新的倒计时时间
+	current_max_time = _calculate_countdown_time(generation)
+	current_countdown_time = current_max_time
+	
+	push_warning("current_max_time:", current_max_time)
+	
+	# 如果是无限制，隐藏进度条
+	# 显示进度条并设置初始值
+	if countdown_bar:
+		countdown_bar.visible = true
+		countdown_bar.max_value = current_max_time
+		countdown_bar.value = current_countdown_time
+	# 启动倒计时
+	if countdown_timer:
+		countdown_timer.start()
+		
+	# 重置冲刺次数
+	if dash_counter and dash_counter.has_method("reset"):
+		dash_counter.reset()
+
+func _on_countdown_value_changed(value: float) -> void:
+	"""处理倒计时值变化"""
+	if countdown_bar:
+		var countdown_label = countdown_bar.get_node_or_null("CountdownLabel")
+		if countdown_label:
+			countdown_label.text = str(int(value)) + "s"
+
 func _exit_tree() -> void:
 	"""清理资源"""
 	# 断开信号连接
@@ -205,4 +308,14 @@ func _exit_tree() -> void:
 		dash_counter.disconnect("dash_count_changed", Callable(self, "_on_dash_count_changed"))
 		dash_counter.disconnect("dash_recovery_progress", Callable(self, "_on_dash_recovery_progress"))
 		dash_counter.disconnect("dash_recovered", Callable(self, "_on_dash_recovered"))
+	
+	# 断开倒计时进度条信号连接
+	if countdown_bar:
+		countdown_bar.disconnect("value_changed", Callable(self, "_on_countdown_value_changed"))
+	
+	# 停止并清理倒计时定时器
+	if countdown_timer:
+		countdown_timer.stop()
+		countdown_timer.queue_free()
+	
 	# 移除tweens清理，因为现在使用动态创建的tween

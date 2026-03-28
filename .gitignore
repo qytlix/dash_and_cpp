@@ -11,6 +11,7 @@ export_presets.cfg
 *.so
 *.dll
 *.dylib
+Export
 
 # Temporary files
 *.tmp
