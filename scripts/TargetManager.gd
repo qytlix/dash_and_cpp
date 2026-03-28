@@ -8,14 +8,29 @@ extends Node2D
 
 # 私有变量
 var targets: Array[Node2D] = []  # 存储生成的目标物体
+var check_timer: Timer  # 用于检查目标状态的定时器
+var generation_count: int = 0  # 生成次数计数器
 
 func _ready() -> void:
 	"""初始化节点"""
 	# 生成测试目标
 	_generate_test_targets()
+	
+	# 创建并设置定时器，用于检查目标状态
+	check_timer = Timer.new()
+	check_timer.wait_time = 0.5  # 每0.5秒检查一次
+	check_timer.autostart = true
+	check_timer.connect("timeout", Callable(self, "_on_check_timer_timeout"))
+	add_child(check_timer)
 
 func _generate_test_targets() -> void:
 	"""生成测试目标"""
+	# 增加生成次数计数器
+	generation_count += 1
+	
+	# 显示生成次数
+	_display_generation_count()
+	
 	# Get parent GameAreaContainer size for spawn range
 	var parent_control = get_parent()
 	var viewport_size = Vector2(640, 600)  # Default fallback
@@ -97,3 +112,53 @@ func get_active_targets_count() -> int:
 		if is_instance_valid(target) and target.is_active:
 			count += 1
 	return count
+
+func _display_generation_count() -> void:
+	"""显示生成次数"""
+	# 创建一个CanvasLayer用于显示文本
+	var canvas_layer = CanvasLayer.new()
+	canvas_layer.name = "GenerationCounter"
+	add_child(canvas_layer)
+	
+	# 创建Label节点
+	var label = Label.new()
+	label.name = "GenerationLabel"
+	label.text = "Round " + str(generation_count - 1)  # 从0开始计数
+	
+	# 设置字体大小和颜色
+	label.add_theme_font_size_override("font_size", 48)  # 大号字体
+	label.add_theme_color_override("font_color", Color(1, 1, 1))  # 白色文本，确保清晰可见
+	
+	# 设置Label为全屏大小，便于居中
+	label.size = Vector2(800, 200)  # 设置合适的大小
+	label.position = Vector2((get_viewport().size.x - label.size.x) / 2, (get_viewport().size.y - label.size.y) / 2)  # 居中显示
+	
+	# 添加到CanvasLayer
+	canvas_layer.add_child(label)
+	
+	# 创建定时器，2秒后移除显示
+	var timer = Timer.new()
+	timer.wait_time = 2.0
+	timer.one_shot = true
+	timer.connect("timeout", Callable(self, "_remove_generation_display").bind(canvas_layer))
+	canvas_layer.add_child(timer)
+	timer.start()
+
+func _remove_generation_display(canvas_layer: CanvasLayer) -> void:
+	"""移除生成次数显示"""
+	if is_instance_valid(canvas_layer):
+		canvas_layer.queue_free()
+
+func _on_check_timer_timeout() -> void:
+	"""定时器超时回调，检查目标状态"""
+	# 清理无效的目标引用
+	var valid_targets: Array[Node2D] = []
+	for target in targets:
+		if is_instance_valid(target):
+			valid_targets.append(target)
+	targets = valid_targets
+	
+	# 检查是否所有目标都已消失
+	if targets.size() == 0:
+		# 所有目标都已消失，重新生成一批目标
+		_generate_test_targets()
