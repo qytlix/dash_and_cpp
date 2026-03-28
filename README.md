@@ -27,3 +27,9 @@ Dash and CPP
   后面的回合会有时间限制，在右上角，注意倒计时结束游戏就结束了
 
   没有重启键，关了再开就是
+
+## 游戏截图
+
+没有画材质很简陋
+
+![screenshot](assets/ScreenShot/image.png)
