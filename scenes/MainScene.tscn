@@ -1,0 +1,43 @@
+[gd_scene format=3 uid="uid://cgj50c86fvvv3"]
+
+[ext_resource type="Script" uid="uid://d2e3dgptxfavb" path="res://scripts/PlayerController.gd" id="1_0e4r5"]
+[ext_resource type="Script" uid="uid://ckwx35fuytgfl" path="res://scripts/TargetManager.gd" id="2_1f5s6"]
+[ext_resource type="Script" uid="uid://mfaklaoaubtd" path="res://scripts/DashCounter.gd" id="3_2g6t7"]
+[ext_resource type="PackedScene" uid="uid://d2vfxqfy7u2rf" path="res://scenes/DashCounterUI.tscn" id="4_3h7u8"]
+
+[node name="MainScene" type="Control" unique_id=2051501479]
+layout_mode = 3
+anchors_preset = 0
+size_flags_horizontal = 3
+size_flags_vertical = 3
+
+[node name="GameAreaContainer" type="PanelContainer" parent="." unique_id=1123650890]
+layout_mode = 0
+offset_left = 78.0
+offset_top = 48.0
+offset_right = 1020.0
+offset_bottom = 1166.1302
+size_flags_horizontal = 2
+size_flags_vertical = 3
+
+[node name="Player" type="Node2D" parent="GameAreaContainer" unique_id=933016816]
+position = Vector2(320, 300)
+script = ExtResource("1_0e4r5")
+
+[node name="TargetManager" type="Node2D" parent="GameAreaContainer" unique_id=397585397]
+script = ExtResource("2_1f5s6")
+
+[node name="DashCounter" type="Node" parent="." unique_id=1116886007]
+script = ExtResource("3_2g6t7")
+
+[node name="InfoAreaContainer" type="PanelContainer" parent="." unique_id=1512234173]
+layout_mode = 0
+offset_left = 1087.0
+offset_top = 54.0
+offset_right = 1560.0
+offset_bottom = 1146.0
+size_flags_horizontal = 2
+size_flags_vertical = 3
+
+[node name="DashCounterUI" parent="InfoAreaContainer" unique_id=279443262 instance=ExtResource("4_3h7u8")]
+layout_mode = 2

@@ -1,0 +1,20 @@
+[gd_scene format=3 uid="uid://d2vfxqfy7u2rf"]
+
+[ext_resource type="Script" uid="uid://bebxcwt3drta4" path="res://scripts/DashCounterUI.gd" id="1_0e4r5"]
+
+[node name="DashCounterUI" type="VBoxContainer" unique_id=732469679]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_0e4r5")
+
+[node name="RecoveryBar" type="ProgressBar" parent="." unique_id=1748386670]
+layout_mode = 2
+size_flags_vertical = 4
+max_value = 1.0
+value = 1.0
+
+[node name="CirclesContainer" type="HBoxContainer" parent="." unique_id=1085575795]
+layout_mode = 2

@@ -1,0 +1,27 @@
+# Godot 4+ specific ignores
+.godot/
+
+# Godot 3 specific ignores
+export.cfg
+export_presets.cfg
+
+# Common build files
+*.o
+*.os
+*.so
+*.dll
+*.dylib
+
+# Temporary files
+*.tmp
+*.temp
+
+# Editor files
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+
+# godot-mcp directory
+godot-mcp/
